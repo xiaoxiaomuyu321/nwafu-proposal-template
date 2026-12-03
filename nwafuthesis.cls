@@ -3496,17 +3496,16 @@
   }
 \cs_new_protected:Npn \__nwafu_biblatex_pre_setup:
   {
-    % 使用著者--出版年制；作者截断按 GB/T 7714--2025 第 7.1.2、9.3.1.2 条设置。
-    % 参考文献使用统一排序：中文在前、英文在后；各组内按作者/机构→年份→题名排序。
+    % GB/T 7714--2025 著者-出版年制：直接使用国标样式，而非通用 authoryear 的局部改写。
+    % 需要更新的 biblatex-gb7714-2015 宏包（该宏包同时提供 2025 版样式）。
     \__nwafu_pass_options_to_biblatex:n
       {
         backend = biber,
         hyperref = manual,
-        style = authoryear,
+        style = gb7714-2025ay,
         sorting = none,
         sortcites = true,
         maxcitenames = 1,
-        useprefix = true,
         mincitenames = 1,
         maxbibnames = 3,
         minbibnames = 3,
@@ -3514,106 +3513,33 @@
         uniquename = false,
         uniquelist = false,
         dashed = false,
+        gbpunctwidth = bylan,
+        gbcitelabel = quanjiao,
         isbn = false
       }
   }
 \cs_new_protected:Npn \__nwafu_biblatex_post_setup:
   {
-    % 参考文献统一在一个 bibliography 环境中输出，避免中文组/英文组之间产生额外空白。
-    % 排序：langid（chinese 在 english 前） -> 作者/机构 -> 年份 -> 题名。
+    % 参考文献严格先列中文（langid=chinese），后列英文（langid=english）；组内作者与年份排序。
+    % 所有引用条目均须在 references.bib 中明确指定 langid。
+    % 国标文献类型标识、字段组合和标点均交给 gb7714-2025ay 处理。
     \DeclareSortingTemplate{nwafu}
       {
         \sort{\field{langid}}
         \sort{\field{sortkey}}
-        \sort{
-          \field{sortname}
-          \field{author}
-          \field{editor}
-          \field{translator}
-        }
+        \sort{\field{sortname}\field{author}\field{editor}\field{translator}}
         \sort{\field{sortyear}\field{year}}
         \sort{\field{sorttitle}\field{title}}
-        \sort{\field{volume}\literal{0}}
       }
     \ExecuteBibliographyOptions{sorting=nwafu}
     \clist_map_function:NN \l__nwafu_bib_resource_clist \addbibresource
-    \defbibheading { bibliography } [ \bibname ] { \__nwafu_chapter:n {##1} }
+    \defbibheading{bibliography}[\bibname]{\__nwafu_chapter:n {##1}}
     \renewcommand{\bibfont}{\zihao{5}\normalfont\mdseries}
-
-    % 正文采用作者-年份制。普通文末引用统一用 \parencite，
-    % 输出为 (Author, Year)；多篇文献在同一对括号内按作者排序。
-    \DeclareDelimFormat{nameyeardelim}{\addcomma\space}
-    \DeclareDelimFormat{multicitedelim}{\addsemicolon\space}
-    % Chinese personal names are joined with Chinese commas, not English 'and'.
-    % Up to three authors: print all; four or more: first three + 等 / et al.
-    \DeclareDelimFormat{multinamedelim}{%
-      \iffieldequalstr{langid}{chinese}{\printtext{，}}{\addcomma\space}%
+    \AtBeginBibliography{
+      \raggedright
+      \setlength{\emergencystretch}{2em}
+      \Urlmuskip=0mu plus 1mu
     }
-    \DeclareDelimFormat{finalnamedelim}{%
-      \iffieldequalstr{langid}{chinese}{\printtext{，}}{\addspace\bibstring{and}\space}%
-    }
-    % Localize the shortened author list by each entry's langid, not by the
-    % document's global locale. Chinese publications: 张三等; English: Smith et al.
-    \renewbibmacro*{name:andothers}{%
-      \ifboolexpr{
-        test {\ifnumequal{\value{listcount}}{\value{liststop}}}
-        and test \ifmorenames
-      }{%
-        \iffieldequalstr{langid}{chinese}{\printtext{等}}{%
-          \ifnumgreater{\value{liststop}}{1}{\finalandcomma}{}%
-          \printdelim{andothersdelim}\bibstring{andothers}%
-        }%
-      }{}%
-    }
-
-
-    % ---------------- 参考文献纯常规字形 ----------------
-    % authoryear 默认会对期刊名/会议名/部分题名施加强调字形；
-    % 学校开题报告这里统一使用常规字形，不使用粗体，也不使用斜体强调。
-    % 参考文献条目统一常规字形：作者、年份、题名、期刊/会议名、卷期、DOI/URL
-    % 均不使用粗体或斜体；仅“参考文献”章标题沿用正文模板的章标题格式。
-    \DeclareFieldFormat{title}{##1}
-    \DeclareFieldFormat[article]{title}{##1}
-    \DeclareFieldFormat[inproceedings]{title}{##1}
-    \DeclareFieldFormat[online]{title}{##1}
-    \DeclareFieldFormat{journaltitle}{##1}
-    \DeclareFieldFormat{booktitle}{##1}
-    \DeclareFieldFormat{maintitle}{##1}
-    \DeclareFieldFormat{series}{##1}
-    % Avoid English 'In:' and 'pp.' labels on Chinese journal references.
-    \renewbibmacro*{in:}{%
-      \iffieldequalstr{langid}{chinese}{}{\printtext{\bibstring{in}\intitlepunct}}%
-    }
-    \DeclareFieldFormat[article]{pages}{%
-      \iffieldequalstr{langid}{chinese}{##1}{\mkpageprefix[bookpagination]{##1}}%
-    }
-    \AtEveryBibitem{%
-      \normalfont\mdseries
-      \clearfield{month}%
-      \clearfield{day}%
-    }
-    \AtBeginBibliography
-      {
-        % GB/T 7714--2025 bibliography uses a separator before 等;
-        % narrative citations use only first surname/name + 等.
-        \renewbibmacro*{name:andothers}{%
-          \ifboolexpr{
-            test {\ifnumequal{\value{listcount}}{\value{liststop}}}
-            and test \ifmorenames
-          }{%
-            \iffieldequalstr{langid}{chinese}{\printtext{，等}}{%
-              \ifnumgreater{\value{liststop}}{1}{\finalandcomma}{}%
-              \printdelim{andothersdelim}\bibstring{andothers}%
-            }%
-          }{}%
-        }
-        \renewcommand*{\mkbibbold}[1]{##1}
-        \renewcommand*{\mkbibemph}[1]{##1}
-        \normalfont\mdseries
-        \raggedright
-        \setlength{\emergencystretch}{2em}
-        \Urlmuskip=0mu plus 1mu
-      }
   }
 \cs_new_protected:Npn \__nwafu_pass_options_to_biblatex:n #1
   { \PassOptionsToPackage {#1} { biblatex } }
@@ -3756,8 +3682,10 @@
   }
 \labelformat{part}{\CTEXthepart}
 \labelformat{chapter}{\CTEXthechapter}
-\labelformat{figure}{\figurename~#1}
-\labelformat{table}{\tablename~#1}
+%\labelformat{figure}{\figurename~#1}
+%\labelformat{table}{\tablename~#1}
+\labelformat{figure}{#1}
+\labelformat{table}{#1}
 \def\figureautorefname{图}
 \def\tableautorefname{表}
 \keys_set_known:nn { ctex }

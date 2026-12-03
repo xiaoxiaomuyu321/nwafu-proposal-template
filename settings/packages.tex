@@ -1,5 +1,6 @@
 % 用户可按需添加宏包。nwafuthesis 已加载常用排版宏包。
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
 \usepackage{booktabs}
 \usepackage{array}
 % 表格定宽列：左对齐，避免窄列强制两端对齐造成异常字间距。
@@ -16,5 +17,5 @@
 
 \usepackage{etoolbox}
 
-% 固定统计组合图位置，防止插入连续正文段落中间
+% 图件允许按正文排版需要浮动，以减少非必要留白
 \usepackage{float}

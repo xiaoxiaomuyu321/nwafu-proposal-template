@@ -1,9 +1,10 @@
 % !TeX program = xelatex
 % !BIB program = biber
-% ============================================================
-% 西北农林科技大学 硕博通用研究生学位论文开题报告 LaTeX 模板
-% 编译：XeLaTeX -> Biber -> XeLaTeX -> XeLaTeX
-% ============================================================
+% 西北农林科技大学开题报告——随工程内置 nwafuthesis.cls（v1.25 自用兼容版）
+% 参考学校现行公开的研究生学位论文撰写规范（研院〔2024〕1号）。
+% 本项目是【开题报告】，不自动增加学位论文独创性声明、题名页等不适用部分。
+% 编译：XeLaTeX -> Biber -> XeLaTeX -> XeLaTeX。
+% 不需要另行安装 nwafuthesis 2.17：本工程内置兼容类文件；移植了所需新版排版参数。
 \input{settings/degree.tex}
 \newif\ifReportDoctor
 \def\ReportDoctorKey{doctor}
@@ -16,25 +17,38 @@
   \errmessage{Invalid ReportDegreeType. Use doctor or master in settings/degree.tex}
 \fi\fi
 
+% 2024学校规范要求双面排版；开题报告保留原专用封面。
+% 单面电子预览如有需要，将 twoside 改为 oneside，并使用单面页眉方案。
 \ifReportDoctor
-  \documentclass[type=doctor,oneside]{nwafuthesis}
+  \documentclass[type=doctor,twoside]{nwafuthesis}
 \else
-  \documentclass[type=master,oneside]{nwafuthesis}
+  \documentclass[type=master,twoside]{nwafuthesis}
 \fi
-
 \input{settings/packages.tex}
 \input{settings/info.tex}
 \input{settings/format.tex}
+\input{settings/standard2024.tex}
+% 开题报告一级标题：采用阿拉伯数字加点（1. 标题），左对齐，不缩进。
+% 该设置只覆写章级标题，不修改节级1.1、1.1.1等既有编号。
+\makeatletter
+\ctexset{%
+  chapter = {%
+    name = {,},
+    number = {\arabic{chapter}.},
+    aftername = {\hspace{0.5\ccwd}},
+    format = {\zihao{3}\normalfont\nwafu@hei\raggedright},
+    indent = 0pt,
+  },
+}
+\makeatother
+
 
 \nwafuset{
   style = {
     auto-make-cover = false,
-    font = lm,
-    cjk-font = fandol,
     bib-resource = {references.bib},
   },
   info = {
-    degree = academic,
     title = {\ReportTitle},
     title* = {\ReportTitleEN},
     department = {\ReportDepartment},
@@ -44,22 +58,31 @@
     student-id = {\ReportStudentID},
   },
 }
+% 正文字体：Windows 优先学校要求的宋体/Times New Roman。
+% 无 Windows 商业字体的环境采用开源回退（仅供预览，不声称完全同字形）。
+\IfFileExists{C:/Windows/Fonts/simsun.ttc}{%
+  \nwafuset{style={font=times*,cjk-font=windows}}%
+}{%
+  \nwafuset{style={font=lm,cjk-font=fandol}}%
+}
+% 本地内置 nwafuthesis 1.25 接口：只使用 info/degree，避免 2.17 的 info/ptype 冲突。
+% 参考文献样式需安装 gb7714-2025ay（由最新版 biblatex-gb7714-2015 提供）。
+
+\nwafuset{info={degree=academic}}
 
 \begin{document}
 \makeopeningcover
-
-% 封面背面：自动生成一张完全空白的 PDF 页面
-\clearpage
-\thispagestyle{empty}
-\null
-\clearpage
-
+% 专用封面后保留空白背面，目录从奇数页开始。
+\clearpage\thispagestyle{empty}\null\clearpage
+\ApplyReportThesisGeometry
 \frontmatter
+\setreportheader
 \tableofcontents
-
-% 正文：重新从第1章、第1页开始
+\cleardoublepage
 \mainmatter
 \setreportheader
+\raggedbottom
+% 原 nwafuthesis 类已提供20pt正文行距；不重复调用字体基线设置。
 
 \include{contents/01-basis}
 \include{contents/02-content}
@@ -76,5 +99,4 @@
 \addcontentsline{toc}{chapter}{参考文献}
 \markboth{参考文献}{参考文献}
 \printbibliography[heading=none]
-
 \end{document}

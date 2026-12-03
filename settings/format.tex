@@ -27,23 +27,19 @@
   \end{figure}
 }
 
-% 正文页眉：根据硕/博选择自动切换。
+% 双面页眉：奇数页为章名，偶数页为学校及开题报告名称。
+% 保留学校规范的 1pt 贯通页眉线，页码置于底部居中。
 \newcommand{\setreportheader}{%
-  \nwafuhead[C]{%
-    \small
-    \ifodd\value{page}
-      \nouppercase{\leftmark}%
-    \else
-      西北农林科技大学\ReportDegreeName 研究生开题报告%
-    \fi
-  }%
-  \nwafufoot[C]{\small\thepage}%
+  \nwafuhead[OC]{\small\nouppercase{\leftmark}}%
+  \nwafuhead[EC]{\small 西北农林科技大学\ReportDegreeName 研究生开题报告}%
+  \nwafufoot[C]{{\fontsize{10.5pt}{12pt}\selectfont\thepage}}%
+  \renewcommand{\headrulewidth}{1pt}%
 }
 
 % ============================================================
 % 封面字体
 % 字体/字号依据原 Word：
-%   附件 1：等线 Light 14 pt
+%   原模板附件标记已删除；其余封面文字继续按既定字号排版。
 %   校名、学位论文、开题报告：宋体 18 pt
 %   题目标签：黑体 22 pt
 %   信息字段与日期：宋体 15 pt
@@ -373,10 +369,9 @@
   \setlength{\parskip}{0pt}%
   \xeCJKsetup{PunctStyle=plain}%
 
-  % 附件 1
+  % 删除封面顶部原模板的“附件 1”；保留原有版面空间，避免封面其他元素移位。
   \vspace*{61.4bp}%
-  \noindent\hspace*{90bp}%
-  {\CoverDeng\bfseries\fontsize{14bp}{14bp}\selectfont 附件 1}\par
+  \noindent\par\vspace*{14bp}%
 
   % 顶部标题区
   \vspace*{43.7bp}%
