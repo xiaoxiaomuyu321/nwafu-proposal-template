@@ -6,7 +6,7 @@
 
 - `settings/info.tex`：仅保留空白字段与填写提示；封面中英文题目、姓名、学号、导师、小组成员及日期均需自行填写。
 - `nwafuthesis.cls`、`settings/format.tex`、`settings/packages.tex`、`settings/degree.tex`、`settings/standard2024.tex`：封面与正文排版逻辑，原样保留。
-- `contents/*.tex`：保留一级（章）与二级（节）标题；三级标题统一为“示例三级标题 N”，原报告的具体三级标题已全部替换。
+- `contents/*.tex`：保留一级（章）与通用二级（节）标题；原报告中具体课题相关的二级标题已统一改为“研究方案一”至“研究方案四”，三级标题统一为“示例三级标题 N”，章节框架保持不变。
 - `references.bib`：含 5 条**与任何具体课题无关**的示例文献（Knuth、Lamport、概率论与数理统计、高等数学等），仅用于演示 GB/T 7714—2025 著录与引文写法；正式使用时请删除并替换为自己的文献。
 - `figs/example-bar-chart.png`、`figs/example-workflow.png`：与任何具体课题无关的示例图片，用于演示插图与双语图题写法。
 - `contents/07-schedule.tex`、`contents/08-budget.tex`：含可直接替换的示例表格。
