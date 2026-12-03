@@ -1,33 +1,36 @@
-% 以下代码仅为可选排版示例；不被 main.tex 引用，不会出现在空白模板 PDF 中。
-% 使用时复制到合适的 contents/*.tex 中，替换图名、说明和数据。
+% 图表排版代码片段（此文件本身不被 main.tex 引用）。
+% 可直接运行的示例已放入正文：
+%   - 图片：contents/01-basis.tex、contents/03-scheme.tex；图片文件见 figs/example-*.png
+%   - 表格：contents/07-schedule.tex、contents/08-budget.tex
+% 下面保留空白骨架，便于复制到其他章节后自行填写。
 
-% 图片插入示例（请将图片文件放入 figs/）
+% 图片插入骨架（图片放入 figs/，无需写路径前缀）
 % \begin{figure}[htbp]
 %   \centering
-%   \includegraphics[width=0.88\textwidth]{your-figure.pdf}
-%   \caption{图题}
+%   \includegraphics[width=0.88\textwidth]{your-figure}
+%   \ReportBiCaption{中文图题}{English caption}
 %   \label{fig:your-figure}
 % \end{figure}
 % 正文引用：如图~\ref{fig:your-figure} 所示。
 
-% 时间进度空表（根据实际内容自行添加行）
+% 时间进度表骨架
 % \begin{table}[htbp]
 %   \centering
-%   \caption{工作进度安排}
+%   \ReportBiCaption{工作进度安排}{Example: Schedule of the work}
 %   \label{tab:schedule}
 %   \begin{tabular}{lll}
 %     \toprule
-%     年月 & 工作内容 & 阶段成果 \\
+%     阶段 & 工作内容 & 阶段成果 \\
 %     \midrule
 %     & & \\
 %     \bottomrule
 %   \end{tabular}
 % \end{table}
 
-% 经费预算空表
+% 经费预算表骨架
 % \begin{table}[htbp]
 %   \centering
-%   \caption{经费预算}
+%   \ReportBiCaption{经费预算}{Example: Budget of the project}
 %   \label{tab:budget}
 %   \begin{tabular}{lll}
 %     \toprule
